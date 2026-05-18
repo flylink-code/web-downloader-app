@@ -83,6 +83,28 @@ Or from inside `web_downloader_app`:
 python main.py
 ```
 
+## Build Releases
+
+GitHub Releases for Windows and Linux are built through GitHub Actions.
+
+- Workflow file: [`.github/workflows/release.yml`](./.github/workflows/release.yml)
+- Trigger: push a tag such as `v0.1.0`
+- Output assets:
+  `webpage-downloader-windows-x64.zip`
+  `webpage-downloader-linux-x64.tar.gz`
+
+Example:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Notes:
+
+- Linux binaries should be built on Linux, so the workflow handles that in `ubuntu-latest`
+- Rendered mode depends on Playwright at runtime; the packaged app does not bundle Chromium itself
+
 ## Download Modes
 
 ### 1. HTML only

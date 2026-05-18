@@ -1,2 +1,7 @@
 web_downloader_app/app/__pycache__
 python_web_downloader_spec.md
+build/
+dist/
+*.spec
+*.pyc
+.pytest_cache/

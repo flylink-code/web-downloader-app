@@ -83,6 +83,28 @@ python web_downloader_app/main.py
 python main.py
 ```
 
+## 构建发布包
+
+Windows 和 Linux 的 GitHub Release 产物通过 GitHub Actions 构建。
+
+- 工作流文件：[`.github/workflows/release.yml`](./.github/workflows/release.yml)
+- 触发方式：推送一个版本标签，例如 `v0.1.0`
+- 输出产物：
+  `webpage-downloader-windows-x64.zip`
+  `webpage-downloader-linux-x64.tar.gz`
+
+示例：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+说明：
+
+- Linux 可执行文件应当在 Linux 环境中构建，因此工作流会在 `ubuntu-latest` 上完成 Linux 打包
+- 渲染模式运行时仍依赖 Playwright，发布包本身不内置 Chromium 浏览器
+
 ## 下载模式
 
 ### 1. 仅 HTML
