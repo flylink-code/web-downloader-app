@@ -1,0 +1,39 @@
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from uuid import uuid4
+
+
+class DownloadStatus(str, Enum):
+    PENDING = "Waiting"
+    RUNNING = "Running"
+    SUCCESS = "Success"
+    FAILED = "Failed"
+    CANCELED = "Canceled"
+
+
+class DownloadMode(str, Enum):
+    HTML_ONLY = "HTML only"
+    HTML_WITH_ASSETS = "HTML + assets"
+    RENDERED_HTML = "Rendered HTML"
+
+
+@dataclass
+class DownloadTask:
+    url: str
+    output_dir: str
+    mode: DownloadMode
+    id: str = field(default_factory=lambda: str(uuid4())[:8])
+    status: DownloadStatus = DownloadStatus.PENDING
+    progress: int = 0
+    created_at: str = field(
+        default_factory=lambda: datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    )
+    error: str = ""
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.mode, DownloadMode):
+            self.mode = DownloadMode(self.mode)
+
+        if not isinstance(self.status, DownloadStatus):
+            self.status = DownloadStatus(self.status)
