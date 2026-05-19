@@ -23,6 +23,8 @@ class DownloadTask:
     url: str
     output_dir: str
     mode: DownloadMode
+    cookie_header: str = ""
+    interactive_fallback: bool = True
     id: str = field(default_factory=lambda: str(uuid4())[:8])
     status: DownloadStatus = DownloadStatus.PENDING
     progress: int = 0
@@ -32,6 +34,8 @@ class DownloadTask:
     error: str = ""
 
     def __post_init__(self) -> None:
+        self.cookie_header = self.cookie_header.strip()
+
         if not isinstance(self.mode, DownloadMode):
             self.mode = DownloadMode(self.mode)
 

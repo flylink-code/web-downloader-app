@@ -32,6 +32,7 @@ Current limitations:
 - Internal navigation links are not converted into a full offline multi-page site
 - Some websites may still depend on remote APIs, analytics, or dynamic runtime behavior
 - Rendered mode currently saves rendered HTML only; it does not build a full rendered offline bundle
+- Some sites use anti-bot rules. The downloader now retries the initial HTML through Playwright after an HTTP 403, but that fallback still requires `playwright install chromium` on the machine
 
 ## Project Structure
 
@@ -119,6 +120,23 @@ Downloads the HTML document and common linked resources, then rewrites many refe
 
 Opens the page with Playwright, waits for `networkidle`, captures `page.content()`, and saves the rendered HTML.
 
+## Authenticated Pages
+
+For sites that require a logged-in session, you can paste a browser `Cookie` request header into the UI.
+
+Example:
+
+```text
+z_c0=...; d_c0=...; SESSIONID=...
+```
+
+The app reuses that cookie string for both:
+
+- direct `httpx` requests
+- Playwright browser fallback
+
+You can also click `Load Browser Cookies` in the UI to import cookies for the current URL from local Edge, Chrome, or Firefox profiles on the machine.
+
 ## Output Layout
 
 Typical output structure:
@@ -139,6 +157,7 @@ Typical output structure:
 ## Notes
 
 - Asset download failures are logged and skipped so that the task can still complete
+- If the first HTML request returns HTTP 403, the app automatically retries through a headless browser and reuses browser cookies for later asset requests
 - Some external resources may remain online by design if they are not converted into local files
 - Browser rendering is the best way to judge visual correctness; terminal output can misrepresent text encoding
 

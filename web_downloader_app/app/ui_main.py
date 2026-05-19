@@ -5,6 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QStandardPaths, QThreadPool, Qt
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QFileDialog,
     QHeaderView,
@@ -25,7 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.models import DownloadMode, DownloadStatus, DownloadTask
-from app.utils import normalize_url
+from app.utils import load_browser_cookie_header, normalize_url
 from app.workers import DownloadWorker
 
 
@@ -80,6 +81,21 @@ class MainWindow(QMainWindow):
         top.addWidget(self.start_btn)
         root.addLayout(top)
 
+        cookie_row = QHBoxLayout()
+        self.cookie_input = QLineEdit()
+        self.cookie_input.setPlaceholderText(
+            "Optional Cookie header, e.g. z_c0=...; d_c0=..."
+        )
+        self.load_cookie_btn = QPushButton("Load Browser Cookies")
+        self.load_cookie_btn.clicked.connect(self._load_browser_cookies)
+        self.interactive_fallback_checkbox = QCheckBox("Interactive browser fallback")
+        self.interactive_fallback_checkbox.setChecked(True)
+        cookie_row.addWidget(QLabel("Cookie"))
+        cookie_row.addWidget(self.cookie_input)
+        cookie_row.addWidget(self.load_cookie_btn)
+        cookie_row.addWidget(self.interactive_fallback_checkbox)
+        root.addLayout(cookie_row)
+
         splitter = QSplitter(Qt.Orientation.Vertical)
 
         self.table = QTableWidget(0, 8)
@@ -125,9 +141,28 @@ class MainWindow(QMainWindow):
         if selected:
             self.dir_input.setText(selected)
 
+    def _load_browser_cookies(self) -> None:
+        raw_url = self.url_input.text()
+
+        try:
+            url = normalize_url(raw_url)
+        except ValueError as exc:
+            QMessageBox.warning(self, "URL Error", str(exc))
+            return
+
+        try:
+            cookie_header, browser_name = load_browser_cookie_header(url)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cookie Error", str(exc))
+            return
+
+        self.cookie_input.setText(cookie_header)
+        self.status_label.setText(f"Loaded cookies from {browser_name}")
+
     def _start_task(self) -> None:
         raw_url = self.url_input.text()
         raw_dir = self.dir_input.text().strip()
+        raw_cookie = self.cookie_input.text().strip()
 
         try:
             url = normalize_url(raw_url)
@@ -148,7 +183,13 @@ class MainWindow(QMainWindow):
         mode = self.mode_combo.currentData()
         if not isinstance(mode, DownloadMode):
             mode = DownloadMode(str(mode))
-        task = DownloadTask(url=url, output_dir=raw_dir, mode=mode)
+        task = DownloadTask(
+            url=url,
+            output_dir=raw_dir,
+            mode=mode,
+            cookie_header=raw_cookie,
+            interactive_fallback=self.interactive_fallback_checkbox.isChecked(),
+        )
         row = self.table.rowCount()
         self.table.insertRow(row)
         self.tasks[task.id] = (task, row)
