@@ -275,5 +275,6 @@ def download_rendered_html(
     site_dir = get_site_dir(task.output_dir, final_url)
     output_path = unique_html_path(site_dir, "rendered.html")
     save_text_file(output_path, sanitize_html_for_offline(html, final_url))
+    task.saved_dir = str(site_dir)
     progress_callback(100)
     log_callback(f"Saved rendered HTML: {output_path}")

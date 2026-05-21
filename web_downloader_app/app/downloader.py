@@ -396,6 +396,7 @@ def download_html_only(
     site_dir = get_site_dir(task.output_dir, final_url)
     output_path = unique_html_path(site_dir, "index.html")
     save_text_file(output_path, sanitize_html_for_offline(html, final_url))
+    task.saved_dir = str(site_dir)
 
     progress_callback(100)
     log_callback(f"Saved HTML: {output_path}")
@@ -449,6 +450,7 @@ def download_html_with_assets(
         _absolutize_remaining_links(soup, final_url)
         output_path = unique_html_path(site_dir, "index.html")
         save_text_file(output_path, sanitize_html_for_offline(str(soup), final_url))
+        task.saved_dir = str(site_dir)
 
     progress_callback(100)
     log_callback(f"Saved page: {output_path}")
