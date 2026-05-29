@@ -5,3 +5,4 @@ dist/
 *.spec
 *.pyc
 .pytest_cache/
+task.md
